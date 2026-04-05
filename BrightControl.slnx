@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BrightControl.Core/BrightControl.Core.csproj" />
+  <Project Path="BrightControl.Data/BrightControl.Data.csproj" />
+  <Project Path="BrightControl.Hardware/BrightControl.Hardware.csproj" />
+  <Project Path="BrightControl.UI/BrightControl.UI.csproj" />
+</Solution>
