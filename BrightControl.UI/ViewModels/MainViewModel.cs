@@ -146,14 +146,52 @@ public partial class MainViewModel : ObservableObject, IDisposable
         if (Profiles.Any()) SelectedProfile = Profiles.First();
     }
 
+    private DateTime _lastManualChange = DateTime.MinValue;
+    private readonly TimeSpan _autoBrightnessPauseDuration = TimeSpan.FromMinutes(30);
+    private CancellationTokenSource? _sliderDebounceCts;
+
     partial void OnGlobalBrightnessChanged(int value)
     {
-        _monitorManager.SetAll(value);
-        foreach (var m in Monitors) m.Brightness = value;
+        _lastManualChange = DateTime.Now;
+        
+        // Debounce DDC/CI commands to prevent hardware saturation
+        _sliderDebounceCts?.Cancel();
+        _sliderDebounceCts = new CancellationTokenSource();
+        var token = _sliderDebounceCts.Token;
+
+        Task.Run(async () => {
+            try {
+                await Task.Delay(50, token); // 50ms smooth debounce
+                if (token.IsCancellationRequested) return;
+
+                _monitorManager.SetAll(value);
+                System.Windows.Application.Current?.Dispatcher.Invoke(() => {
+                    foreach (var m in Monitors) m.Brightness = value;
+                });
+            } catch (TaskCanceledException) {}
+        }, token);
+    }
+
+    private void OnAutoBrightnessRuleApplied(object? s, BrightnessRule r)
+    {
+        // Only apply auto-brightness if there hasn't been a manual change recently
+        if (DateTime.Now - _lastManualChange < _autoBrightnessPauseDuration)
+        {
+            LoggerService.Info($"Auto-brillo ignorado: Cambio manual reciente ({r.Name} -> {r.Brightness}%)");
+            return;
+        }
+
+        System.Windows.Application.Current?.Dispatcher.Invoke(() => {
+            // Update without triggering OnGlobalBrightnessChanged loop
+            globalBrightness = r.Brightness;
+            OnPropertyChanged(nameof(GlobalBrightness));
+            _monitorManager.SetAll(r.Brightness);
+            foreach (var m in Monitors) m.Brightness = r.Brightness;
+            LoggerService.Info($"Auto-brillo aplicado: {r.Name} -> {r.Brightness}%");
+        });
     }
 
     private void OnMonitorsChanged(object? s, EventArgs e) => System.Windows.Application.Current?.Dispatcher.Invoke(RefreshMonitorList);
-    private void OnAutoBrightnessRuleApplied(object? s, BrightnessRule r) => System.Windows.Application.Current?.Dispatcher.Invoke(() => GlobalBrightness = r.Brightness);
 
     [RelayCommand] private void Refresh() { _monitorManager.Refresh(); RefreshMonitorList(); }
     [RelayCommand] private void IncreaseBrightness() => GlobalBrightness = Math.Min(100, GlobalBrightness + 10);
