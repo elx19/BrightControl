@@ -78,7 +78,6 @@ public partial class App : Application
         icon.Icon = Icon.FromHandle(iconHandle);
         return icon;
     }
-    }
 
     private void RefreshTrayMenu()
     {

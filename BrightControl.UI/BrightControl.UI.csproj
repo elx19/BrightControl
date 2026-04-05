@@ -19,4 +19,14 @@
     <ProjectReference Include="..\BrightControl.Data\BrightControl.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Resources\icono.png" />
+    <None Update="Themes\*.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Languages\*.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <system:String x:Key="Str_Title">BrightControl</system:String>
+    <system:String x:Key="Str_Subtitle">Control Inteligente de Monitores</system:String>
+    <system:String x:Key="Str_TabControl">Control</system:String>
+    <system:String x:Key="Str_TabAuto">Automático</system:String>
+    <system:String x:Key="Str_TabSettings">Ajustes</system:String>
+    <system:String x:Key="Str_TabEvents">Eventos</system:String>
+    <system:String x:Key="Str_GlobalBrightness">Brillo Global</system:String>
+    <system:String x:Key="Str_AutoService">Servicio de Brillo Automático</system:String>
+    <system:String x:Key="Str_AutoDesc">Ajusta el brillo según la hora del día</system:String>
+    <system:String x:Key="Str_RulesTitle">Reglas de horario</system:String>
+    <system:String x:Key="Str_Appearance">Apariencia</system:String>
+    <system:String x:Key="Str_DarkMode">Modo Oscuro</system:String>
+    <system:String x:Key="Str_Language">Idioma</system:String>
+    <system:String x:Key="Str_General">General</system:String>
+    <system:String x:Key="Str_StartWithWindows">Iniciar con Windows</system:String>
+    <system:String x:Key="Str_MinimizeTray">Minimizar al tray</system:String>
+    <system:String x:Key="Str_HotkeysTitle">Atajos de Teclado (Global)</system:String>
+    <system:String x:Key="Str_HotkeyUp">Subir Brillo: Ctrl + Alt + Arriba</system:String>
+    <system:String x:Key="Str_HotkeyDown">Bajar Brillo: Ctrl + Alt + Abajo</system:String>
+    <system:String x:Key="Str_CurrentProfile">Perfil Actual:</system:String>
+    <system:String x:Key="Str_Apply">Aplicar</system:String>
+</ResourceDictionary>

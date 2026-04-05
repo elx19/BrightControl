@@ -7,12 +7,15 @@
         xmlns:vm="clr-namespace:BrightControl.UI.ViewModels"
         mc:Ignorable="d"
         Title="BrightControl"
-        Height="650"
-        Width="500"
-        MinHeight="500"
-        MinWidth="450"
+        Height="680"
+        Width="520"
+        MinHeight="550"
+        MinWidth="480"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="Transparent"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        Icon="Resources/icono.png">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -22,210 +25,221 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Border Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="20" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" MouseLeftButtonDown="Window_MouseDown">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <!-- Header with Tabs -->
-        <Border Grid.Row="0" Background="{DynamicResource HeaderBackgroundBrush}" Padding="20,20,20,0">
-            <StackPanel>
-                <Grid Margin="0,0,0,15">
+            <!-- Header -->
+            <Border Grid.Row="0" Background="{DynamicResource HeaderBackgroundBrush}" CornerRadius="20,20,0,0" Padding="20,15">
+                <Grid>
                     <StackPanel>
-                        <TextBlock Text="BrightControl" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="Control Inteligente de Monitores" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="Resources/icono.png" Width="24" Height="24" Margin="0,0,10,0"/>
+                            <TextBlock Text="{DynamicResource Str_Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource Str_Subtitle}" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="34,0,0,0"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding GlobalBrightness, StringFormat={}{0}%}" 
-                                   FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,10,0"/>
+                    
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Button Content="" FontFamily="Segoe MDL2 Assets" Background="Transparent" Foreground="{DynamicResource MutedTextBrush}" BorderThickness="0" Width="30" Height="30" Click="Minimize_Click" Margin="0,0,5,0"/>
+                        <Button Content="" FontFamily="Segoe MDL2 Assets" Background="Transparent" Foreground="#F38BA8" BorderThickness="0" Width="30" Height="30" Click="Close_Click"/>
                     </StackPanel>
                 </Grid>
+            </Border>
 
-                <TabControl Background="Transparent" BorderThickness="0" Style="{StaticResource ModernTabControlStyle}">
-                    <!-- CONTROL TAB -->
-                    <TabItem Header="Control" Style="{StaticResource ModernTabItemStyle}">
-                        <ScrollViewer Margin="0,20,0,0" VerticalScrollBarVisibility="Auto">
-                            <StackPanel>
-                                <!-- Global Slider -->
-                                <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="12" Padding="20" Margin="0,0,0,16">
-                                    <StackPanel>
-                                        <TextBlock Text="Brillo Global" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12"/>
-                                        <Slider Minimum="0" Maximum="100" Value="{Binding GlobalBrightness, Mode=TwoWay}" Style="{StaticResource ModernSliderStyle}"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Monitor List -->
-                                <ItemsControl ItemsSource="{Binding Monitors}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="10" Padding="15" Margin="0,0,0,10">
-                                                <Grid>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto"/>
-                                                        <RowDefinition Height="Auto"/>
-                                                    </Grid.RowDefinitions>
-                                                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                                                        <TextBlock Text="{Binding BrightnessLabel}" FontSize="11" Foreground="{DynamicResource PrimaryBrush}"/>
-                                                    </StackPanel>
-                                                    <Slider Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding Brightness, Mode=TwoWay}" 
-                                                            IsEnabled="{Binding SupportsDdcCi}" Style="{StaticResource ModernSliderStyle}"/>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
-
-                    <!-- AUTO TAB -->
-                    <TabItem Header="Automático" Style="{StaticResource ModernTabItemStyle}">
-                        <ScrollViewer Margin="0,20,0,0" VerticalScrollBarVisibility="Auto">
-                            <StackPanel>
-                                <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="12" Padding="15" Margin="0,0,0,16">
+            <!-- Tabs -->
+            <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Style="{StaticResource ModernTabControlStyle}" Margin="10,10,10,0">
+                <TabItem Header="{DynamicResource Str_TabControl}" Style="{StaticResource ModernTabItemStyle}">
+                    <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10">
+                            <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="15" Padding="20" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Str_GlobalBrightness}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,12"/>
                                     <Grid>
-                                        <StackPanel>
-                                            <TextBlock Text="Servicio de Brillo Automático" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                                            <TextBlock Text="Ajusta el brillo según la hora del día" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
-                                        </StackPanel>
-                                        <ToggleButton HorizontalAlignment="Right" IsChecked="{Binding AutoBrightnessEnabled, Mode=TwoWay}" 
-                                                      Command="{Binding ToggleAutoBrightnessCommand}" Style="{StaticResource ModernToggleStyle}"/>
+                                        <Slider Minimum="0" Maximum="100" Value="{Binding GlobalBrightness, Mode=TwoWay}" Style="{StaticResource ModernSliderStyle}"/>
+                                        <TextBlock Text="{Binding GlobalBrightness, StringFormat={}{0}%}" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,-25,0,0"/>
                                     </Grid>
-                                </Border>
-
-                                <TextBlock Text="Reglas de horario" Foreground="{DynamicResource MutedTextBrush}" Margin="5,0,0,10" FontSize="12"/>
-                                <ItemsControl ItemsSource="{Binding AutoBrightnessService.Rules}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Background="{DynamicResource WindowBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
-                                                <Grid>
-                                                    <StackPanel>
-                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                                                        <TextBlock Foreground="{DynamicResource MutedTextBrush}" FontSize="11">
-                                                            <Run Text="{Binding StartTime, StringFormat=\{0:hh\\:mm\}}"/>
-                                                            <Run Text=" - "/>
-                                                            <Run Text="{Binding EndTime, StringFormat=\{0:hh\\:mm\}}"/>
-                                                        </TextBlock>
-                                                    </StackPanel>
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Brightness, StringFormat={}{0}%}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,10,0"/>
-                                                        <CheckBox IsChecked="{Binding IsEnabled}" Style="{StaticResource ModernCheckBoxStyle}"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
-
-                    <!-- SETTINGS TAB -->
-                    <TabItem Header="Ajustes" Style="{StaticResource ModernTabItemStyle}">
-                        <ScrollViewer Margin="0,20,0,0" VerticalScrollBarVisibility="Auto">
-                            <StackPanel>
-                                <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="12" Padding="15" Margin="0,0,0,16">
-                                    <StackPanel>
-                                        <TextBlock Text="Apariencia" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
-                                        <Grid Margin="0,0,0,10">
-                                            <TextBlock Text="Modo Oscuro" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"/>
-                                            <ToggleButton HorizontalAlignment="Right" IsChecked="{Binding IsDarkMode, Mode=TwoWay}" 
-                                                          Command="{Binding ToggleThemeCommand}" Style="{StaticResource ModernToggleStyle}"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="12" Padding="15" Margin="0,0,0,16">
-                                    <StackPanel>
-                                        <TextBlock Text="General" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
-                                        
-                                        <Grid Margin="0,0,0,10">
-                                            <TextBlock Text="Iniciar con Windows" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"/>
-                                            <CheckBox HorizontalAlignment="Right" Style="{StaticResource ModernCheckBoxStyle}"/>
-                                        </Grid>
-                                        <Separator Background="{DynamicResource BorderBrush}" Margin="0,5"/>
-                                        <Grid Margin="0,10,0,10">
-                                            <TextBlock Text="Minimizar al tray" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"/>
-                                            <CheckBox HorizontalAlignment="Right" IsChecked="True" Style="{StaticResource ModernCheckBoxStyle}"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="12" Padding="15" Margin="0,0,0,16">
-                                    <StackPanel>
-                                        <TextBlock Text="Atajos de Teclado (Global)" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
-                                        <TextBlock Text="Subir Brillo: Ctrl + Alt + Arriba" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
-                                        <TextBlock Text="Bajar Brillo: Ctrl + Alt + Abajo" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <TextBlock Text="BrightControl v1.0" Foreground="{DynamicResource BorderBrush}" HorizontalAlignment="Center" Margin="0,20,0,0" FontSize="10"/>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
-
-                    <!-- LOGS TAB -->
-                    <TabItem Header="Eventos" Style="{StaticResource ModernTabItemStyle}">
-                        <Grid Margin="0,20,0,0">
-                            <Border Background="{DynamicResource HeaderBackgroundBrush}" CornerRadius="12" Padding="10">
-                                <ItemsControl ItemsSource="{Binding LogEntries}">
-                                    <ItemsControl.Template>
-                                        <ControlTemplate TargetType="ItemsControl">
-                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                                <ItemsPresenter/>
-                                            </ScrollViewer>
-                                        </ControlTemplate>
-                                    </ItemsControl.Template>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid Margin="0,0,0,5">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding TimeLabel}" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" VerticalAlignment="Top" Margin="0,2,8,0"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="11">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Level}" Value="Error">
-                                                                    <Setter Property="Foreground" Value="#F38BA8"/>
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Level}" Value="Warning">
-                                                                    <Setter Property="Foreground" Value="#F9E2AF"/>
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Level}" Value="Success">
-                                                                    <Setter Property="Foreground" Value="#A6E3A1"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                </StackPanel>
                             </Border>
-                        </Grid>
-                    </TabItem>
-                </TabControl>
-            </StackPanel>
-        </Border>
 
-        <!-- Profile Bar at Bottom -->
-        <Border Grid.Row="1" VerticalAlignment="Bottom" Background="{DynamicResource HeaderBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,10">
-            <Grid>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Perfil Actual:" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" 
-                              DisplayMemberPath="Name" Width="120" Style="{StaticResource ModernComboBoxStyle}"/>
-                </StackPanel>
-                <Button Content="Aplicar" HorizontalAlignment="Right" Command="{Binding ApplyProfileCommand}" 
-                        CommandParameter="{Binding SelectedProfile}" Style="{StaticResource PrimaryButtonStyle}"/>
-            </Grid>
-        </Border>
-    </Grid>
+                            <ItemsControl ItemsSource="{Binding Monitors}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="12" Padding="15" Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                                    <TextBlock Text="{Binding BrightnessLabel}" FontSize="11" Foreground="{DynamicResource PrimaryBrush}"/>
+                                                </StackPanel>
+                                                <Slider Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding Brightness, Mode=TwoWay}" IsEnabled="{Binding SupportsDdcCi}" Style="{StaticResource ModernSliderStyle}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="{DynamicResource Str_TabAuto}" Style="{StaticResource ModernTabItemStyle}">
+                    <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10">
+                            <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="15" Padding="15" Margin="0,0,0,16">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource Str_AutoService}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Text="{DynamicResource Str_AutoDesc}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+                                    </StackPanel>
+                                    <ToggleButton HorizontalAlignment="Right" IsChecked="{Binding AutoBrightnessEnabled, Mode=TwoWay}" Command="{Binding ToggleAutoBrightnessCommand}" Style="{StaticResource ModernToggleStyle}"/>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="{DynamicResource Str_RulesTitle}" Foreground="{DynamicResource MutedTextBrush}" Margin="5,0,0,10" FontSize="12"/>
+                            <ItemsControl ItemsSource="{Binding AutoBrightnessService.Rules}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource WindowBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                                    <TextBlock Foreground="{DynamicResource MutedTextBrush}" FontSize="11">
+                                                        <Run Text="{Binding StartTime, StringFormat=\{0:hh\\:mm\}}"/> - <Run Text="{Binding EndTime, StringFormat=\{0:hh\\:mm\}}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Brightness, StringFormat={}{0}%}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,10,0"/>
+                                                    <CheckBox IsChecked="{Binding IsEnabled}" Style="{StaticResource ModernCheckBoxStyle}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="{DynamicResource Str_TabSettings}" Style="{StaticResource ModernTabItemStyle}">
+                    <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10">
+                            <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="15" Padding="15" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Str_Appearance}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
+                                    
+                                    <TextBlock Text="Tema" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
+                                    <WrapPanel Margin="0,0,0,15">
+                                        <RadioButton Content="Dark" Command="{Binding SetThemeCommand}" CommandParameter="Dark" Style="{StaticResource ThemeRadioButtonStyle}" Margin="0,0,8,0">
+                                            <RadioButton.IsChecked>
+                                                <Binding Path="CurrentTheme" Mode="OneWay">
+                                                    <Binding.Converter>
+                                                        <local:StringEqualsConverter Target="Dark"/>
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                        <RadioButton Content="Light" Command="{Binding SetThemeCommand}" CommandParameter="Light" Style="{StaticResource ThemeRadioButtonStyle}" Margin="0,0,8,0">
+                                            <RadioButton.IsChecked>
+                                                <Binding Path="CurrentTheme" Mode="OneWay"><Binding.Converter><local:StringEqualsConverter Target="Light"/></Binding.Converter></Binding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                        <RadioButton Content="Nord" Command="{Binding SetThemeCommand}" CommandParameter="Nord" Style="{StaticResource ThemeRadioButtonStyle}" Margin="0,0,8,0">
+                                            <RadioButton.IsChecked>
+                                                <Binding Path="CurrentTheme" Mode="OneWay"><Binding.Converter><local:StringEqualsConverter Target="Nord"/></Binding.Converter></Binding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                        <RadioButton Content="Rosewater" Command="{Binding SetThemeCommand}" CommandParameter="Rosewater" Style="{StaticResource ThemeRadioButtonStyle}">
+                                            <RadioButton.IsChecked>
+                                                <Binding Path="CurrentTheme" Mode="OneWay"><Binding.Converter><local:StringEqualsConverter Target="Rosewater"/></Binding.Converter></Binding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="{DynamicResource Str_Language}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,5"/>
+                                    <WrapPanel>
+                                        <RadioButton Content="Español" Command="{Binding SetLanguageCommand}" CommandParameter="es" Style="{StaticResource ThemeRadioButtonStyle}" Margin="0,0,8,0">
+                                            <RadioButton.IsChecked>
+                                                <Binding Path="CurrentLanguage" Mode="OneWay"><Binding.Converter><local:StringEqualsConverter Target="es"/></Binding.Converter></Binding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                        <RadioButton Content="English" Command="{Binding SetLanguageCommand}" CommandParameter="en" Style="{StaticResource ThemeRadioButtonStyle}">
+                                            <RadioButton.IsChecked>
+                                                <Binding Path="CurrentLanguage" Mode="OneWay"><Binding.Converter><local:StringEqualsConverter Target="en"/></Binding.Converter></Binding>
+                                            </RadioButton.IsChecked>
+                                        </RadioButton>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="15" Padding="15" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Str_General}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Text="{DynamicResource Str_StartWithWindows}" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        <CheckBox HorizontalAlignment="Right" Style="{StaticResource ModernCheckBoxStyle}"/>
+                                    </Grid>
+                                    <Separator Background="{DynamicResource BorderBrush}" Margin="0,5"/>
+                                    <Grid Margin="0,10,0,10">
+                                        <TextBlock Text="{DynamicResource Str_MinimizeTray}" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        <CheckBox HorizontalAlignment="Right" IsChecked="True" Style="{StaticResource ModernCheckBoxStyle}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource SurfaceBackgroundBrush}" CornerRadius="15" Padding="15" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Soporte" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+                                    <TextBlock Text="WhatsApp: +1 (809) 404-2070" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"/>
+                                    <TextBlock Text="Versión: 1.0.5 Stable" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="{DynamicResource Str_TabEvents}" Style="{StaticResource ModernTabItemStyle}">
+                    <Border Background="{DynamicResource HeaderBackgroundBrush}" CornerRadius="15" Padding="10" Margin="10">
+                        <ItemsControl ItemsSource="{Binding LogEntries}">
+                            <ItemsControl.Template><ControlTemplate TargetType="ItemsControl"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></ControlTemplate></ItemsControl.Template>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding TimeLabel}" Foreground="{DynamicResource MutedTextBrush}" FontSize="9" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextBrush}">
+                                            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                                                <DataTrigger Binding="{Binding Level}" Value="Error"><Setter Property="Foreground" Value="#F38BA8"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="Warning"><Setter Property="Foreground" Value="#F9E2AF"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="Success"><Setter Property="Foreground" Value="#A6E3A1"/></DataTrigger>
+                                            </Style.Triggers></Style></TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </TabItem>
+            </TabControl>
+
+            <!-- Footer -->
+            <Border Grid.Row="2" Background="{DynamicResource HeaderBackgroundBrush}" CornerRadius="0,0,20,20" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{DynamicResource Str_CurrentProfile}" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Name" Width="140" Style="{StaticResource ModernComboBoxStyle}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="" FontFamily="Segoe MDL2 Assets" Command="{Binding UpdateProfileCommand}" CommandParameter="{Binding SelectedProfile}" Style="{StaticResource PrimaryButtonStyle}" Width="40" Margin="0,0,10,0" ToolTip="Guardar brillo actual"/>
+                        <Button Content="{DynamicResource Str_Apply}" Command="{Binding ApplyProfileCommand}" CommandParameter="{Binding SelectedProfile}" Style="{StaticResource PrimaryButtonStyle}" Width="100"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
 </Window>

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using BrightControl.UI.ViewModels;
 
@@ -21,11 +22,9 @@ public partial class MainWindow : Window
     {
         await _viewModel.InitializeAsync();
         
-        // Register hotkeys
         var helper = new WindowInteropHelper(this);
         _viewModel.RegisterHotkeys(helper.Handle);
 
-        // Add message hook for hotkeys
         _source = HwndSource.FromHwnd(helper.Handle);
         _source?.AddHook(HwndMessageHook);
     }
@@ -34,6 +33,22 @@ public partial class MainWindow : Window
     {
         _viewModel.ProcessHotkey(msg, wParam);
         return IntPtr.Zero;
+    }
+
+    private void Window_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left)
+            this.DragMove();
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e)
+    {
+        this.WindowState = WindowState.Minimized;
+    }
+
+    private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        this.Hide();
     }
 
     protected override void OnClosed(EventArgs e)

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using BrightControl.Core.Services;
@@ -33,32 +34,22 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private ObservableCollection<Profile> profiles = new();
 
     [ObservableProperty]
-    private bool isDarkMode = true;
+    private Profile? selectedProfile;
 
-    [RelayCommand]
-    private void ToggleTheme()
-    {
-        IsDarkMode = !IsDarkMode;
-        var theme = IsDarkMode ? "Dark" : "Light";
-        var app = System.Windows.Application.Current;
-        
-        var themeUri = new Uri($"Themes/{theme}.xaml", UriKind.Relative);
-        var resourceDict = System.Windows.Application.LoadComponent(themeUri) as ResourceDictionary;
-        
-        if (resourceDict != null)
-        {
-            app.Resources.MergedDictionaries.RemoveAt(0);
-            app.Resources.MergedDictionaries.Insert(0, resourceDict);
-            LoggerService.Info($"Tema cambiado a: {theme}");
-        }
-    }
+    [ObservableProperty]
+    private string currentTheme = "Dark";
+
+    [ObservableProperty]
+    private string currentLanguage = "es";
+
+    public event EventHandler? ProfilesChanged;
+    public ObservableCollection<LogEntry> LogEntries => LoggerService.Entries;
 
     public MainViewModel()
     {
-        // Set up logger dispatcher for the UI thread
         LoggerService.UIDispatcher = (action) => System.Windows.Application.Current?.Dispatcher.Invoke(action);
+        LoggerService.Info("Inicializando BrightControl v1.0.5...");
 
-        LoggerService.Info("Inicializando aplicación...");
         _monitorManager = new MonitorManager();
         var profileRepo = new JsonProfileRepository();
         _settingsRepository = new JsonSettingsRepository();
@@ -68,12 +59,13 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
         _monitorManager.MonitorsChanged += OnMonitorsChanged;
         _autoBrightnessService.RuleApplied += OnAutoBrightnessRuleApplied;
+        
         _hotkeyService.BrightnessIncrease += (s, e) => {
-            LoggerService.Info("Atajo detectado: Subir brillo");
+            LoggerService.Info("Hotkey: +Brillo");
             IncreaseBrightness();
         };
         _hotkeyService.BrightnessDecrease += (s, e) => {
-            LoggerService.Info("Atajo detectado: Bajar brillo");
+            LoggerService.Info("Hotkey: -Brillo");
             DecreaseBrightness();
         };
         _profileService.ProfilesChanged += (s, e) => ProfilesChanged?.Invoke(this, EventArgs.Empty);
@@ -81,13 +73,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public async Task InitializeAsync()
     {
-        _monitorManager.Refresh();
         await _profileService.LoadAsync();
-        
         var settings = await _settingsRepository.LoadAsync();
-        AutoBrightnessEnabled = settings.AutoBrightness;
         
-        // Load rules into auto-brightness service
+        AutoBrightnessEnabled = settings.AutoBrightness;
+        CurrentTheme = settings.MinimizeToTray ? "Dark" : "Dark"; // Fallback to Dark for now
+        
+        UpdateResources();
+
         var rules = await LoadRulesAsync();
         if (rules.Any())
         {
@@ -95,147 +88,128 @@ public partial class MainViewModel : ObservableObject, IDisposable
             foreach (var rule in rules) _autoBrightnessService.AddRule(rule);
         }
 
-        if (AutoBrightnessEnabled)
-        {
-            _autoBrightnessService.Start();
-        }
+        if (AutoBrightnessEnabled) _autoBrightnessService.Start();
 
+        _monitorManager.Refresh();
         RefreshMonitorList();
         LoadProfiles();
 
-        GlobalBrightness = _monitorManager.Monitors.FirstOrDefault()?.Brightness ?? 80;
-    }
-
-    private async Task<List<BrightnessRule>> LoadRulesAsync()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var filePath = Path.Combine(appData, "BrightControl", "config.json");
-        if (!File.Exists(filePath)) return new List<BrightnessRule>();
-
-        try
+        // Cargar brillo inicial del primer monitor o usar 80 solo si no hay nada
+        if (_monitorManager.Monitors.Any())
         {
-            var json = await File.ReadAllTextAsync(filePath);
-            var options = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
-            var data = System.Text.Json.JsonSerializer.Deserialize<ConfigDataInternal>(json, options);
-            return data?.Rules ?? new List<BrightnessRule>();
+            globalBrightness = _monitorManager.Monitors.First().Brightness;
+            OnPropertyChanged(nameof(GlobalBrightness));
         }
-        catch { return new List<BrightnessRule>(); }
     }
 
-    private class ConfigDataInternal { public List<BrightnessRule> Rules { get; set; } = new(); }
-
-
-    public void RegisterHotkeys(IntPtr hwnd)
+    [RelayCommand]
+    private void SetTheme(string themeName)
     {
-        _hotkeyService.Register(hwnd);
+        CurrentTheme = themeName;
+        UpdateResources();
+        LoggerService.Info($"Tema: {themeName}");
     }
 
-    public void ProcessHotkey(int msg, IntPtr wParam)
+    [RelayCommand]
+    private void SetLanguage(string langCode)
     {
-        _hotkeyService.ProcessMessage(msg, wParam);
+        CurrentLanguage = langCode;
+        UpdateResources();
+        LoggerService.Info($"Idioma: {langCode}");
     }
+
+    private void UpdateResources()
+    {
+        var app = System.Windows.Application.Current;
+        if (app == null) return;
+
+        app.Resources.MergedDictionaries.Clear();
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Themes/{CurrentTheme}.xaml", UriKind.Absolute) });
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/Languages/{CurrentLanguage}.xaml", UriKind.Absolute) });
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Resources/Styles.xaml", UriKind.Absolute) });
+    }
+
+    public void RegisterHotkeys(IntPtr hwnd) => _hotkeyService.Register(hwnd);
+    public void ProcessHotkey(int msg, IntPtr wParam) => _hotkeyService.ProcessMessage(msg, wParam);
 
     private void RefreshMonitorList()
     {
         Monitors.Clear();
-        foreach (var monitor in _monitorManager.Monitors)
-        {
-            var vm = new MonitorViewModel(_monitorManager, monitor);
-            Monitors.Add(vm);
-        }
+        foreach (var m in _monitorManager.Monitors)
+            Monitors.Add(new MonitorViewModel(_monitorManager, m));
     }
 
     private void LoadProfiles()
     {
         Profiles.Clear();
-        foreach (var profile in _profileService.Profiles)
-        {
-            Profiles.Add(profile);
-        }
+        foreach (var p in _profileService.Profiles) Profiles.Add(p);
+        if (Profiles.Any()) SelectedProfile = Profiles.First();
     }
 
     partial void OnGlobalBrightnessChanged(int value)
     {
         _monitorManager.SetAll(value);
-        foreach (var monitor in Monitors)
-        {
-            monitor.Brightness = value;
-        }
+        foreach (var m in Monitors) m.Brightness = value;
     }
 
-    private void OnMonitorsChanged(object? sender, EventArgs e)
-    {
-        System.Windows.Application.Current?.Dispatcher.Invoke(RefreshMonitorList);
-    }
+    private void OnMonitorsChanged(object? s, EventArgs e) => System.Windows.Application.Current?.Dispatcher.Invoke(RefreshMonitorList);
+    private void OnAutoBrightnessRuleApplied(object? s, BrightnessRule r) => System.Windows.Application.Current?.Dispatcher.Invoke(() => GlobalBrightness = r.Brightness);
 
-    private void OnAutoBrightnessRuleApplied(object? sender, BrightnessRule rule)
-    {
-        System.Windows.Application.Current?.Dispatcher.Invoke(() =>
-        {
-            GlobalBrightness = rule.Brightness;
-        });
-    }
-
-    [RelayCommand]
-    private void Refresh()
-    {
-        _monitorManager.Refresh();
-        RefreshMonitorList();
-    }
-
-    [RelayCommand]
-    private void IncreaseBrightness()
-    {
-        GlobalBrightness = Math.Min(100, GlobalBrightness + 10);
-    }
-
-    [RelayCommand]
-    private void DecreaseBrightness()
-    {
-        GlobalBrightness = Math.Max(0, GlobalBrightness - 10);
-    }
+    [RelayCommand] private void Refresh() { _monitorManager.Refresh(); RefreshMonitorList(); }
+    [RelayCommand] private void IncreaseBrightness() => GlobalBrightness = Math.Min(100, GlobalBrightness + 10);
+    [RelayCommand] private void DecreaseBrightness() => GlobalBrightness = Math.Max(0, GlobalBrightness - 10);
 
     [RelayCommand]
     private async Task ApplyProfile(Profile? profile)
     {
         if (profile == null) return;
-        
         _profileService.ApplyProfile(profile, _monitorManager);
         ActiveProfileName = profile.Name;
-        GlobalBrightness = profile.GlobalBrightness;
+        
+        globalBrightness = profile.GlobalBrightness;
+        OnPropertyChanged(nameof(GlobalBrightness));
+        
+        foreach (var m in Monitors) m.Refresh();
+        LoggerService.Success($"Perfil '{profile.Name}' aplicado ({profile.GlobalBrightness}%)");
     }
 
     [RelayCommand]
-    private async Task CreateProfile()
+    private async Task UpdateProfile(Profile? profile)
     {
-        var name = $"Profile {Profiles.Count + 1}";
-        var profile = await _profileService.CreateProfileAsync(name);
+        if (profile == null) return;
         profile.GlobalBrightness = GlobalBrightness;
+        foreach (var m in Monitors) profile.PerMonitor[m.Name] = m.Brightness;
         await _profileService.SaveProfileAsync(profile);
-        LoadProfiles();
-        SelectedProfile = profile;
+        LoggerService.Success($"Guardado: {profile.Name} -> {GlobalBrightness}%");
     }
 
     [RelayCommand]
     private void ToggleAutoBrightness()
     {
-        if (AutoBrightnessEnabled)
-        {
-            _autoBrightnessService.Start();
-        }
-        else
-        {
-            _autoBrightnessService.Stop();
-        }
+        if (AutoBrightnessEnabled) _autoBrightnessService.Start();
+        else _autoBrightnessService.Stop();
     }
 
+    private async Task<List<BrightnessRule>> LoadRulesAsync()
+    {
+        var appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BrightControl");
+        var filePath = Path.Combine(appData, "config.json");
+        if (!File.Exists(filePath)) return new List<BrightnessRule>();
+        try {
+            var json = await File.ReadAllTextAsync(filePath);
+            var options = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+            var data = System.Text.Json.JsonSerializer.Deserialize<ConfigDataInternal>(json, options);
+            return data?.Rules ?? new List<BrightnessRule>();
+        } catch { return new List<BrightnessRule>(); }
+    }
+
+    private class ConfigDataInternal { public List<BrightnessRule> Rules { get; set; } = new(); }
     public MonitorManager MonitorManager => _monitorManager;
     public AutoBrightnessService AutoBrightnessService => _autoBrightnessService;
 
     public void Dispose()
     {
-        if (!_disposed)
-        {
+        if (!_disposed) {
             _hotkeyService.Dispose();
             _autoBrightnessService.Dispose();
             _monitorManager.Dispose();
